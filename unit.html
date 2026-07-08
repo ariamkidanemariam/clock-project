@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Unit Converter</title>
+<link rel="stylesheet" href="style.css">
+<base target="_blank">
+</head>
+<body>
+    
+<div class="app">
+  <h1>Unit Converter</h1>
+
+  <div class="tabs">
+    <button class="tab active" onclick="setTab('length')">Length</button>
+    <button class="tab" onclick="setTab('weight')">Weight</button>
+    <button class="tab" onclick="setTab('temp')">Temp</button>
+  </div>
+
+  <div class="converter" id="converter">
+    <div class="row">
+      <input type="number" id="inVal" value="1" oninput="convert()">
+      <select id="inUnit" onchange="convert()">
+        <option value="m">Meters</option>
+        <option value="km">Kilometers</option>
+        <option value="cm">Centimeters</option>
+        <option value="mm">Millimeters</option>
+        <option value="ft">Feet</option>
+        <option value="in">Inches</option>
+        <option value="yd">Yards</option>
+        <option value="mi">Miles</option>
+      </select>
+    </div>
+
+    <div class="equals">=</div>
+
+    <div class="row">
+      <input type="text" id="outVal" readonly>
+      <select id="outUnit" onchange="convert()">
+        <option value="ft">Feet</option>
+        <option value="m">Meters</option>
+        <option value="km">Kilometers</option>
+        <option value="cm">Centimeters</option>
+        <option value="mm">Millimeters</option>
+        <option value="in">Inches</option>
+        <option value="yd">Yards</option>
+        <option value="mi">Miles</option>
+      </select>
+    </div>
+  </div>
+
+  <button class="swap" onclick="swap()">Swap Units</button>
+</div>
+
+<script>
+const units = {
+  length: {
+    m: 1, km: 1000, cm: 0.01, mm: 0.001,
+    ft: 0.3048, in: 0.0254, yd: 0.9144, mi: 1609.34
+  },
+  weight: {
+    kg: 1, g: 0.001, mg: 0.000001,
+    lb: 0.453592, oz: 0.0283495, st: 6.35029
+  },
+  temp: {}
+};
+
+const unitNames = {
+  length: {
+    m: 'Meters', km: 'Kilometers', cm: 'Centimeters', mm: 'Millimeters',
+    ft: 'Feet', in: 'Inches', yd: 'Yards', mi: 'Miles'
+  },
+  weight: {
+    kg: 'Kilograms', g: 'Grams', mg: 'Milligrams',
+    lb: 'Pounds', oz: 'Ounces', st: 'Stone'
+  },
+  temp: {
+    c: 'Celsius', f: 'Fahrenheit', k: 'Kelvin'
+  }
+};
+
+let currentTab = 'length';
+
+function setTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  let inOpts = '', outOpts = '';
+  for (let u in unitNames[tab]) {
+    inOpts += '<option value="' + u + '">' + unitNames[tab][u] + '</option>';
+  }
+  outOpts = inOpts;
+
+  document.getElementById('inUnit').innerHTML = inOpts;
+  document.getElementById('outUnit').innerHTML = outOpts;
+
+  if (tab === 'length') {
+    document.getElementById('inUnit').value = 'm';
+    document.getElementById('outUnit').value = 'ft';
+  } else if (tab === 'weight') {
+    document.getElementById('inUnit').value = 'kg';
+    document.getElementById('outUnit').value = 'lb';
+  } else {
+    document.getElementById('inUnit').value = 'c';
+    document.getElementById('outUnit').value = 'f';
+  }
+
+  document.getElementById('inVal').value = 1;
+  convert();
+}
+
+function convert() {
+  let val = parseFloat(document.getElementById('inVal').value);
+  let from = document.getElementById('inUnit').value;
+  let to = document.getElementById('outUnit').value;
+  let result;
+
+  if (isNaN(val)) {
+    document.getElementById('outVal').value = '';
+    return;
+  }
+
+  if (currentTab === 'temp') {
+    if (from === 'c') {
+      if (to === 'f') result = val * 9/5 + 32;
+      else if (to === 'k') result = val + 273.15;
+      else result = val;
+    } else if (from === 'f') {
+      if (to === 'c') result = (val - 32) * 5/9;
+      else if (to === 'k') result = (val - 32) * 5/9 + 273.15;
+      else result = val;
+    } else {
+      if (to === 'c') result = val - 273.15;
+      else if (to === 'f') result = (val - 273.15) * 9/5 + 32;
+      else result = val;
+    }
+  } else {
+    let base = val * units[currentTab][from];
+    result = base / units[currentTab][to];
+  }
+
+  document.getElementById('outVal').value = format(result);
+}
+
+function format(n) {
+  if (Math.abs(n) < 0.0001 || Math.abs(n) > 1000000) {
+    return n.toExponential(4);
+  }
+  return parseFloat(n.toFixed(6)).toString();
+}
+
+function swap() {
+  let temp = document.getElementById('inUnit').value;
+  document.getElementById('inUnit').value = document.getElementById('outUnit').value;
+  document.getElementById('outUnit').value = temp;
+  convert();
+}
+
+convert();
+</script>
+</body>
+</html>
