@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Digital Clock</title>
+  <style>
+
+    body {
+      background-color: #ffffff;
+      font-family: sans-serif;
+      color: #ff0730;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    #clock {
+      font-size: 80px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 id="clock">00:00:00</h1>
+
+  <script>
+
+    function updateClock() {
+      const now = new Date();        
+
+      const timeString = now.toLocaleTimeString();
+                                   
+      document.getElementById("clock").innerText = timeString;
+                                     
+
+    setInterval(updateClock, 1000);  
+}
+
+    updateClock();                 
+  </script>
+</body>
+</html>
